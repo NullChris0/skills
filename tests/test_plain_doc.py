@@ -700,6 +700,25 @@ class UiCopyAndReviewPacketTest(unittest.TestCase):
             self.assertIn("1/1", content)
             self.assertIn("PASS（0 ERROR）", content)
 
+    def test_安全路径模式下从临时目录子进程调用CLI正常运行(self):
+        script = (PLAIN_DOC_SCRIPTS / "lint_doc.py").resolve()
+        with tempfile.TemporaryDirectory() as td:
+            draft = Path(td) / "clean.md"
+            draft.write_text("# 使用说明\n\n本次申请已完成初审，支持导出 PDF 报表。\n", encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, "-P", str(script), str(draft), "--no-discover", "--json"],
+                cwd=tempfile.gettempdir(),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(len(payload), 1)
+            self.assertEqual(payload[0]["errors"], 0)
+            self.assertIn(str(lint_doc.BASE_RULES_PATH), payload[0]["overlays"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,6 @@
+interface:
+  display_name: "去黑话人话文档"
+  short_description: "用洁净室两阶段流程起草和校验业务/对外技术文档与前端界面文案"
+  default_prompt: "Use $plain-doc to draft or review this external document or frontend UI copy in plain Chinese."
+policy:
+  allow_implicit_invocation: true
